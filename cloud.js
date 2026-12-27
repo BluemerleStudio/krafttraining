@@ -1,6 +1,8 @@
 /* Private, opt-in Supabase sync; no remote requests until a user connects. */
 (function(){
 'use strict';
+// Public browser key only; private access is enforced by Supabase RLS and user login.
+const DEFAULT_CONFIG={"url":"https://hxtofbwyrklcbthxpydz.supabase.co","key":"sb_publishable_Xmqi8su8qET5Ty6iUHRUjA_w45_zAa2"};
 const CONFIG='kraft-cloud-config-v1', SESSION='kraft-cloud-session-v1', META='kraft-cloud-meta-v1';
 const read=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}};
 const write=(key,val)=>{if(val===null)localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify(val))};
@@ -9,13 +11,13 @@ const mergeHistory=(local,remote,choose)=>{const out=structuredClone(choose==='r
 const validProject=(url,key)=>{try{const u=new URL(url.trim());if(u.protocol!=='https:'||!/^([a-z0-9]+)\.supabase\.co$/.test(u.hostname)||u.port||u.username||u.password||u.pathname!=='/'||u.search||u.hash)return null;key=key.trim();if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)){const parts=key.split('.');if(parts.length!==3||JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/'))).role!=='anon')return null}return {url:u.origin,key}}catch{return null}};
 window.createCloudSync=function({getData,applyData,validate,hasMeaningfulData}) {
  const $=id=>document.getElementById(id);
- let config=read(CONFIG),session=read(SESSION),meta=read(META),busy=false,conflict=false,timer=null,queued=false;
+ let config=read(CONFIG)||DEFAULT_CONFIG,session=read(SESSION),meta=read(META),busy=false,conflict=false,timer=null,queued=false;
  if(config&&!validProject(config.url,config.key))config=null;
  if(!config||!session?.access_token||!session?.refresh_token||!session?.user?.id||session.project!==config.url)session=null;
  const status=(message,kind='')=>{$('cloudStatus').textContent=message;$('cloudStatus').dataset.kind=kind;$('cloudBadge').textContent=kind==='ok'?'Cloud aktuell':kind==='error'?'Lokal gespeichert':kind==='pending'?'Synchronisiere…':session?'Cloud verbunden':'Nur lokal'};
  function ui(){
   $('cloudSetup').hidden=!!config;$('cloudLogin').hidden=!config||!!session;$('cloudConnected').hidden=!session;
-  $('cloudConflict').hidden=!conflict;$('cloudChange').hidden=!config||!!session||!!meta?.userId;
+  $('cloudConflict').hidden=!conflict;$('cloudChange').hidden=!config||!!session||!!meta?.userId||config.url===DEFAULT_CONFIG.url;
   $('cloudEmailDisplay').textContent=session?.user?.email||'Verbunden';
  }
  function cfgHeaders(auth){return {'apikey':config.key,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})}}
