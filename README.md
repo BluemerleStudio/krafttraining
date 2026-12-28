@@ -2,6 +2,14 @@
 
 Private, statische Trainings-App auf GitHub Pages. Krafttraining, Mobilität, Ergometer und Auswertung. Die App speichert weiterhin unter dem bisherigen Browser-Schlüssel `kraft-autopilot-v2`; JSON-Import und -Export bleiben optional.
 
+## Trainingscheck und nächste Einheit
+
+Nach dem letzten abgehakten Satz einer Kraftübung erscheinen zwei kurze Fragen: verbleibende saubere Wiederholungen (RIR) und Bewegungssicherheit. Optional lassen sich die tatsächlichen Wiederholungen jedes Satzes korrigieren. Die App speichert die Angaben wie bisher lokal und – nach Anmeldung – im vorhandenen Supabase-JSON-Datensatz; alte Einträge brauchen keine Migration.
+
+Beim Speichern der Einheit werden die alten Zielwerte und tatsächlichen Wiederholungen in der Historie festgehalten. Bei sicheren, vollständig absolvierten Übungen erhöht die App bei 4+ Wiederholungen in Reserve das Ziel um bis zu zwei Wiederholungen (maximal 15). Bei 2–3 in Reserve bleibt es bis 15 zunächst gleich. Bei 15 kann sie auf die nächste **eingetragene** Gewichtsstufe mit maximal 15 % Zuwachs wechseln und das Ziel auf 10 setzen. Ohne passende Stufe hält sie das Ziel und weist darauf hin. Bei unsicherer/fehlender Einschätzung oder nicht erreichten Satz-Zielen erfolgt keine Erhöhung. Am Limit sind weniger Wiederholungen bzw. eine manuelle Gewichtsreduzierung sinnvoll.
+
+Gewichtsstufen pro Übung unter „Bearbeiten“ optional als Semikolon-Liste hinterlegen, z. B. `10 kg je Hantel; 11 kg je Hantel`. Die Einheit muss der aktuellen Gewichtsbeschriftung entsprechen; keine Gewichte werden geraten. Alle Vorschläge bleiben editierbar. Der Check ist eine Orientierung, kein Ersatz für eine persönliche Technikprüfung.
+
 ## Private Cloud-Verbindung (einmalig)
 
 1. Unter https://supabase.com/dashboard ein eigenes Projekt anlegen (möglichst EU-Region, Free-Plan).
